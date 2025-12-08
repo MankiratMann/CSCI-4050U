@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIFAR-10 Image Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="title">
+                <span class="icon">🖼️</span>
+                CIFAR-10 Image Classifier
+            </h1>
+            <p class="subtitle">Upload an image to classify it into one of 10 categories</p>
+        </header>
+
+        <main>
+            <div class="upload-section">
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <div class="file-input-wrapper">
+                        <input type="file" 
+                               name="image" 
+                               id="imageInput" 
+                               accept="image/*" 
+                               required 
+                               onchange="previewImage(event)">
+                        <label for="imageInput" class="file-label">
+                            <span class="file-icon">📁</span>
+                            <span class="file-text">Choose an image or drag it here</span>
+                        </label>
+                    </div>
+                    
+                    <div id="imagePreview" class="image-preview hidden">
+                        <img id="previewImg" src="" alt="Preview">
+                        <button type="button" class="remove-btn" onclick="removePreview()">×</button>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span class="btn-text">Classify Image</span>
+                        <span class="btn-icon">🔍</span>
+                    </button>
+                </form>
+            </div>
+
+            {% if prediction %}
+            <div class="prediction-section">
+                <div class="prediction-card">
+                    <div class="prediction-header">
+                        <h2>Prediction Result</h2>
+                    </div>
+                    <div class="prediction-content">
+                        <div class="prediction-label">{{ prediction }}</div>
+                        <div class="prediction-icon">
+                            {% if prediction == "airplane" %}✈️
+                            {% elif prediction == "automobile" %}🚗
+                            {% elif prediction == "bird" %}🐦
+                            {% elif prediction == "cat" %}🐱
+                            {% elif prediction == "deer" %}🦌
+                            {% elif prediction == "dog" %}🐶
+                            {% elif prediction == "frog" %}🐸
+                            {% elif prediction == "horse" %}🐴
+                            {% elif prediction == "ship" %}🚢
+                            {% elif prediction == "truck" %}🚚
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="info-section">
+                <h3>About CIFAR-10</h3>
+                <p>The CIFAR-10 dataset consists of 60,000 32x32 color images in 10 classes:</p>
+                <div class="classes-grid">
+                    <span class="class-badge">✈️ Airplane</span>
+                    <span class="class-badge">🚗 Automobile</span>
+                    <span class="class-badge">🐦 Bird</span>
+                    <span class="class-badge">🐱 Cat</span>
+                    <span class="class-badge">🦌 Deer</span>
+                    <span class="class-badge">🐶 Dog</span>
+                    <span class="class-badge">🐸 Frog</span>
+                    <span class="class-badge">🐴 Horse</span>
+                    <span class="class-badge">🚢 Ship</span>
+                    <span class="class-badge">🚚 Truck</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    const previewImg = document.getElementById('previewImg');
+                    previewImg.src = e.target.result;
+                    preview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removePreview() {
+            const preview = document.getElementById('imagePreview');
+            const input = document.getElementById('imageInput');
+            preview.classList.add('hidden');
+            input.value = '';
+        }
+
+        const fileInput = document.getElementById('imageInput');
+        const fileLabel = document.querySelector('.file-label');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileLabel.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fileLabel.addEventListener(eventName, () => {
+                fileLabel.classList.add('drag-over');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            fileLabel.addEventListener(eventName, () => {
+                fileLabel.classList.remove('drag-over');
+            }, false);
+        });
+
+        fileLabel.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            const event = new Event('change', { bubbles: true });
+            fileInput.dispatchEvent(event);
+        });
+    </script>
+</body>
+</html>
